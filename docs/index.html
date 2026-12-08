@@ -3,41 +3,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>X AI Detector — AI, MIX or Human?</title>
-<meta name="description" content="Paste an X post and find out if it was written by AI, mixed, or human. Runs 100% in your browser.">
+<title>X AI Detector — Is this post AI-written?</title>
+<meta name="description" content="Paste any X post and find out if it was written by AI, mixed, or human. Free, no sign-up, and the model runs entirely in your browser — nothing is uploaded.">
+<meta property="og:title" content="X AI Detector — Is this post AI-written?">
+<meta property="og:description" content="Paste an X post. Get an AI / MIX / HUMAN verdict in seconds. Free, private, runs 100% in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://khan7271.github.io/x-ai-detector/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2350B0A8'/%3E%3Ctext x='32' y='43' font-size='26' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%2306231f'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
 <script src="tokenizer.js"></script>
 </head>
 <body>
-<main>
-  <h1>X AI Detector</h1>
-  <p class="sub">Paste an X post. Find out if it&rsquo;s AI-written, mixed, or human.</p>
-
-  <p id="status" class="status">Loading model&hellip; (first time downloads ~74&nbsp;MB, then it runs on your device)</p>
-
-  <textarea id="post" rows="5" placeholder="Paste an X post here..."></textarea>
-
-  <div class="row">
-    <button id="check" disabled>Check post</button>
-    <button id="sample-human" class="ghost" type="button">Try a human post</button>
-    <button id="sample-ai" class="ghost" type="button">Try an AI post</button>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="logo" href="./">X <span>AI Detector</span></a>
+    <span class="pill">100% private</span>
   </div>
+</header>
 
-  <section id="result" class="result" hidden>
-    <div id="verdict" class="verdict">—</div>
-    <div class="bar"><div id="barfill" class="barfill"></div></div>
-    <p class="scores"><span id="ai-score">AI —%</span> &middot; <span id="human-score">Human —%</span></p>
-    <p id="explain" class="explain"></p>
+<main class="wrap">
+  <section class="hero">
+    <h1>Was this post<br>written by <em>AI</em>?</h1>
+    <p class="lede">Paste any X post. Get an AI, mixed, or human verdict in seconds.
+    Free, no sign-up — and the model runs entirely in your browser, so your text never leaves your device.</p>
   </section>
 
-  <p class="note">Runs entirely in your browser &mdash; your text is never uploaded.
-  P(AI) 0.70+ = AI, 0.30 or less = Human, in between = MIX (mixed or unsure).
-  Short posts carry little signal, so treat one-line results with care.</p>
+  <section class="card checker">
+    <div class="card-head">
+      <label for="post">Paste an X post</label>
+      <span id="charCount" class="count">0 characters</span>
+    </div>
+    <textarea id="post" rows="5" placeholder="Paste an X post here..."></textarea>
+    <div class="row">
+      <button id="check" class="primary" disabled>Loading model&hellip;</button>
+      <button id="pasteBtn" class="ghost" type="button">Paste</button>
+    </div>
+    <p id="status" class="status">Loading model&hellip; (first time downloads ~74&nbsp;MB, then it runs on your device)</p>
+    <div class="samples">
+      <span>Try one:</span>
+      <button id="sample-human" class="chip" type="button">Human-style post</button>
+      <button id="sample-ai" class="chip" type="button">AI-style post</button>
+    </div>
 
-  <p class="note">Model: Ettin 68M (<a href="https://huggingface.co/Deckard618/textdet">Deckard618/textdet</a>).
-  Want to check a whole profile&rsquo;s last 40 posts? See the
-  <a href="https://github.com/khan7271/x-ai-detector">code on GitHub</a>.</p>
+    <section id="result" class="result" hidden>
+      <div class="result-top">
+        <div>
+          <p class="result-label">Verdict</p>
+          <div id="verdict" class="verdict">—</div>
+        </div>
+        <div class="big-num"><span id="aiBig">—</span><small>AI</small></div>
+      </div>
+      <div class="split" aria-hidden="true">
+        <div id="aiSeg" class="seg ai-seg" style="width:0%"></div>
+        <div id="humanSeg" class="seg human-seg" style="width:100%"></div>
+      </div>
+      <p class="scores"><span id="ai-score">AI —%</span> &middot; <span id="human-score">Human —%</span></p>
+      <p id="explain" class="explain"></p>
+      <div class="row">
+        <button id="copyBtn" class="ghost" type="button">Copy result</button>
+        <button id="resetBtn" class="ghost" type="button">Check another</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="trust">
+    <div class="trust-item">
+      <h3>Private by design</h3>
+      <p>Nothing is uploaded. The text you paste is checked on your own device.</p>
+    </div>
+    <div class="trust-item">
+      <h3>Real model, not vibes</h3>
+      <p>Ettin 68M, a detector trained to spot AI-written English text.</p>
+    </div>
+    <div class="trust-item">
+      <h3>Honest scores</h3>
+      <p>Short posts carry little signal. Scores near the middle mean “mixed or unsure”, not a firm call.</p>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Paste a post</strong><span>Copy any post from X and paste it above.</span></li>
+      <li><strong>The model scores it</strong><span>Your browser runs the detector and returns a probability it was AI-written.</span></li>
+      <li><strong>Read the verdict</strong><span>AI (70%+), human (30% or less), or mixed in between.</span></li>
+    </ol>
+  </section>
+
+  <section class="faq">
+    <h2>Questions</h2>
+    <details>
+      <summary>How accurate is it?</summary>
+      <p>On longer AI-written text it is strong. On short casual posts it is less certain — that is true of every AI detector. Treat the score as a probability, not proof.</p>
+    </details>
+    <details>
+      <summary>Is my text sent anywhere?</summary>
+      <p>No. The model file downloads to your browser once, and every check runs locally on your device.</p>
+    </details>
+    <details>
+      <summary>Can I check a whole profile?</summary>
+      <p>The batch checker lives on GitHub — it scores a profile’s last 40 posts and reports AI / MIX / HUMAN percentages. See the code link below.</p>
+    </details>
+    <details>
+      <summary>What model is this?</summary>
+      <p>Ettin 68M (<a href="https://huggingface.co/Deckard618/textdet">Deckard618/textdet</a>), a 68M-parameter detector for AI-written English text.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p>Built by <a href="https://x.com/TusharDeFi">@TusharDeFi</a> &middot;
+    <a href="https://github.com/khan7271/x-ai-detector">Code on GitHub</a> &middot;
+    A score is a probability, not proof — don’t use it as the only basis for a decision about a person.</p>
+  </footer>
 </main>
 <script src="app.js"></script>
 </body>

@@ -7,15 +7,19 @@ const HF_MODEL_URL = "https://huggingface.co/Deckard618/textdet/resolve/main/ett
 const statusEl = document.getElementById("status");
 const checkBtn = document.getElementById("check");
 const postEl = document.getElementById("post");
+const charCountEl = document.getElementById("charCount");
 const resultEl = document.getElementById("result");
 const verdictEl = document.getElementById("verdict");
-const barfillEl = document.getElementById("barfill");
+const aiBigEl = document.getElementById("aiBig");
+const aiSegEl = document.getElementById("aiSeg");
+const humanSegEl = document.getElementById("humanSeg");
 const aiScoreEl = document.getElementById("ai-score");
 const humanScoreEl = document.getElementById("human-score");
 const explainEl = document.getElementById("explain");
 
 let tokenizer = null;
 let session = null;
+let lastVerdict = null;
 
 function setStatus(text, ready) {
   statusEl.textContent = text;
@@ -63,6 +67,7 @@ async function loadModel() {
 
     setStatus("Model ready. Paste a post and check.", true);
     checkBtn.disabled = false;
+    checkBtn.textContent = "Check post";
   } catch (err) {
     fail("startup", err);
   }
@@ -79,9 +84,11 @@ async function checkPost() {
   const text = postEl.value.trim();
   if (!text) {
     setStatus("Paste a post first.");
+    postEl.focus();
     return;
   }
   checkBtn.disabled = true;
+  checkBtn.textContent = "Checking...";
   setStatus("Checking...");
   try {
     const enc = tokenizer.encode(text);
@@ -99,41 +106,88 @@ async function checkPost() {
 
     let verdict, cls, explain;
     if (pAi >= 0.7) {
-      verdict = "AI";
+      verdict = "AI-written";
       cls = "ai";
       explain = "This reads like AI-written text.";
     } else if (pAi <= 0.3) {
-      verdict = "HUMAN";
+      verdict = "Human-written";
       cls = "human";
       explain = "This reads like a human wrote it.";
     } else {
-      verdict = "MIX";
+      verdict = "Mixed";
       cls = "mix";
       explain = "Mixed or unsure — the model could not call this one firmly.";
     }
+    lastVerdict = { verdict, pctAi, pAi: pAi.toFixed(2) };
 
     verdictEl.textContent = verdict;
     verdictEl.className = "verdict " + cls;
-    barfillEl.style.width = pctAi + "%";
-    barfillEl.style.background = cls === "ai" ? "#f4212e" : cls === "human" ? "#00ba7c" : "#f7b731";
+    aiBigEl.textContent = pctAi + "%";
+    aiSegEl.style.width = pctAi + "%";
+    humanSegEl.style.width = (100 - pctAi) + "%";
     aiScoreEl.textContent = "AI " + pctAi + "%";
     humanScoreEl.textContent = "Human " + (100 - pctAi) + "%";
     explainEl.textContent = explain + " (P(AI) = " + pAi.toFixed(2) + ")";
     resultEl.hidden = false;
+    resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
     setStatus("Model ready. Paste a post and check.", true);
   } catch (err) {
     console.error(err);
     setStatus("Something went wrong while checking. Try again.");
   }
   checkBtn.disabled = false;
+  checkBtn.textContent = "Check post";
+}
+
+function updateCount() {
+  const n = postEl.value.length;
+  charCountEl.textContent = n + (n === 1 ? " character" : " characters");
 }
 
 document.getElementById("sample-human").addEventListener("click", () => {
   postEl.value = "gm everyone. btc holding 97k, alts still sleeping. not selling anything, just farming airdrops and waiting lol";
+  updateCount();
 });
 document.getElementById("sample-ai").addEventListener("click", () => {
   postEl.value = "Bitcoin's recent price action demonstrates remarkable resilience amid macroeconomic uncertainty, with institutional inflows continuing to support the bullish thesis for Q1.";
+  updateCount();
 });
+document.getElementById("pasteBtn").addEventListener("click", async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text) {
+      postEl.value = text;
+      updateCount();
+      postEl.focus();
+    } else {
+      setStatus("Clipboard is empty — copy a post first, then paste.");
+    }
+  } catch (err) {
+    postEl.focus();
+    setStatus("Clipboard access blocked — long-press the box and paste instead.");
+  }
+});
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  if (!lastVerdict) return;
+  const text = "X AI Detector: " + lastVerdict.verdict + " — AI " + lastVerdict.pctAi +
+    "% / Human " + (100 - lastVerdict.pctAi) + "% (P(AI) = " + lastVerdict.pAi + ")";
+  try {
+    await navigator.clipboard.writeText(text);
+    document.getElementById("copyBtn").textContent = "Copied!";
+    setTimeout(() => { document.getElementById("copyBtn").textContent = "Copy result"; }, 1500);
+  } catch (err) {
+    setStatus("Copy blocked by the browser — select the result text manually.");
+  }
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  postEl.value = "";
+  updateCount();
+  resultEl.hidden = true;
+  lastVerdict = null;
+  postEl.focus();
+});
+postEl.addEventListener("input", updateCount);
 checkBtn.addEventListener("click", checkPost);
+updateCount();
 
 loadModel();
