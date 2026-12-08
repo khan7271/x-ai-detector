@@ -1,0 +1,61 @@
+/* X AI Detector — clean, mobile-first */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f1419;
+  color: #e7e9ea;
+  line-height: 1.5;
+}
+main { max-width: 640px; margin: 0 auto; padding: 32px 16px 48px; }
+h1 { font-size: 28px; margin: 0 0 4px; }
+.sub { color: #8b98a5; margin: 0 0 20px; }
+.status { color: #f7b731; font-size: 14px; min-height: 20px; }
+.status.ready { color: #50b0a8; }
+textarea {
+  width: 100%;
+  background: #1a2129;
+  color: #e7e9ea;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 16px;
+  resize: vertical;
+}
+textarea:focus { outline: none; border-color: #50b0a8; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button {
+  background: #50b0a8;
+  color: #06231f;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.45; cursor: wait; }
+button.ghost { background: #1a2129; color: #e7e9ea; border: 1px solid #333; font-weight: 600; }
+.result {
+  margin-top: 24px;
+  background: #1a2129;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 20px;
+}
+.verdict { font-size: 30px; font-weight: 800; }
+.verdict.ai { color: #f4212e; }
+.verdict.mix { color: #f7b731; }
+.verdict.human { color: #00ba7c; }
+.bar {
+  height: 12px;
+  background: #0f1419;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 14px 0 8px;
+}
+.barfill { height: 100%; width: 0%; background: #f4212e; transition: width .4s; }
+.scores { font-size: 18px; font-weight: 700; margin: 0; }
+.explain { color: #8b98a5; font-size: 14px; margin: 8px 0 0; }
+.note { color: #8b98a5; font-size: 13px; }
+.note a { color: #50b0a8; }

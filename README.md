@@ -1,5 +1,8 @@
 # X AI Detector
 
+**Website: https://khan7271.github.io/x-ai-detector/** — paste one X post, get
+AI / MIX / HUMAN with a percentage. Runs 100% in the browser, nothing is uploaded.
+
 Check an X (Twitter) profile's posts and find out how much of the writing is
 AI-generated, mixed, or human.
 
@@ -54,6 +57,9 @@ Try it with the included sample first:
 
 ## Files
 
+- `docs/` — the website (GitHub Pages). `index.html` + `app.js` + `style.css`;
+  the tokenizer lives in `docs/model/ettin-68m/`, model weights (~74 MB)
+  load from Hugging Face CDN at runtime, so the repo stays light.
 - `check_profile.py` — score posts from `posts.json`, print + save `report.md`
 - `baseline_test.py` — quick 10-post baseline test
 - `sample_posts.json` — 10 example crypto X posts to try
