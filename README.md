@@ -58,8 +58,8 @@ Try it with the included sample first:
 ## Files
 
 - `docs/` — the website (GitHub Pages). `index.html` + `app.js` + `style.css`;
-  the tokenizer lives in `docs/model/ettin-68m/`, model weights (~74 MB)
-  load from Hugging Face CDN at runtime, so the repo stays light.
+  the tokenizer and the model weights (~74 MB) live in
+  `docs/model/ettin-68m/`, so the page loads everything same-origin.
 - `check_profile.py` — score posts from `posts.json`, print + save `report.md`
 - `baseline_test.py` — quick 10-post baseline test
 - `sample_posts.json` — 10 example crypto X posts to try

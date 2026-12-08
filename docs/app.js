@@ -1,7 +1,8 @@
 // X AI Detector — runs the Ettin 68M ONNX detector fully in the browser.
-// Tokenizer files are self-hosted in ./model/ettin-68m/ (tokenizer.json).
-// Model weights load from Hugging Face CDN at runtime (74 MB, first load only).
-const MODEL_URL = "https://huggingface.co/Deckard618/textdet/resolve/main/ettin-68m/model.onnx";
+// Tokenizer + model weights are self-hosted in ./model/ettin-68m/ so the
+// page never depends on a cross-origin model fetch.
+const LOCAL_MODEL_URL = "./model/ettin-68m/model.onnx";
+const HF_MODEL_URL = "https://huggingface.co/Deckard618/textdet/resolve/main/ettin-68m/model.onnx";
 
 const statusEl = document.getElementById("status");
 const checkBtn = document.getElementById("check");
@@ -21,24 +22,57 @@ function setStatus(text, ready) {
   statusEl.classList.toggle("ready", !!ready);
 }
 
+function fail(step, err) {
+  console.error(step, err);
+  const detail = err && err.message ? ": " + err.message : "";
+  setStatus("Could not load the model (" + step + " failed" + detail + "). Reload the page to try again.");
+}
+
 async function loadModel() {
   try {
+    if (typeof transformers === "undefined") {
+      fail("tokenizer library", new Error("transformers.js did not load"));
+      return;
+    }
+    if (typeof ort === "undefined") {
+      fail("onnxruntime", new Error("onnxruntime-web did not load"));
+      return;
+    }
+
     setStatus("Loading tokenizer...");
-    const { env, AutoTokenizer } = transformers;
-    env.allowLocalModels = true;
-    env.localModelPath = "./model/";
-    tokenizer = await AutoTokenizer.from_pretrained("ettin-68m");
+    try {
+      const { env, AutoTokenizer } = transformers;
+      env.allowLocalModels = true;
+      // Absolute path — relative localModelPath is unreliable in some browsers.
+      env.localModelPath = new URL("./model/", window.location.href).href;
+      tokenizer = await AutoTokenizer.from_pretrained("ettin-68m");
+    } catch (err) {
+      fail("tokenizer", err);
+      return;
+    }
 
     setStatus("Loading model (74 MB, first time only)... be patient, it stays on your device after this.");
-    session = await ort.InferenceSession.create(MODEL_URL, {
-      executionProviders: ["wasm"],
-    });
+    try {
+      session = await ort.InferenceSession.create(LOCAL_MODEL_URL, {
+        executionProviders: ["wasm"],
+      });
+    } catch (err) {
+      console.warn("Same-origin model load failed, trying Hugging Face...", err);
+      setStatus("First model source failed, trying backup source...");
+      try {
+        session = await ort.InferenceSession.create(HF_MODEL_URL, {
+          executionProviders: ["wasm"],
+        });
+      } catch (err2) {
+        fail("model file", err2);
+        return;
+      }
+    }
 
     setStatus("Model ready. Paste a post and check.", true);
     checkBtn.disabled = false;
   } catch (err) {
-    console.error(err);
-    setStatus("Could not load the model. Check your connection and reload the page.");
+    fail("startup", err);
   }
 }
 
