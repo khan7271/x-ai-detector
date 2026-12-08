@@ -60,6 +60,9 @@ Try it with the included sample first:
 - `docs/` — the website (GitHub Pages). `index.html` + `app.js` + `style.css`;
   the tokenizer and the model weights (~74 MB) live in
   `docs/model/ettin-68m/`, so the page loads everything same-origin.
+  `docs/tokenizer.js` is a self-contained BPE tokenizer (no external
+  tokenizer library) — verified to produce byte-identical token ids to the
+  Python `tokenizers` library on 21 test cases (see `test_tokenizer.mjs`).
 - `check_profile.py` — score posts from `posts.json`, print + save `report.md`
 - `baseline_test.py` — quick 10-post baseline test
 - `sample_posts.json` — 10 example crypto X posts to try

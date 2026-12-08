@@ -30,10 +30,6 @@ function fail(step, err) {
 
 async function loadModel() {
   try {
-    if (typeof transformers === "undefined") {
-      fail("tokenizer library", new Error("transformers.js did not load"));
-      return;
-    }
     if (typeof ort === "undefined") {
       fail("onnxruntime", new Error("onnxruntime-web did not load"));
       return;
@@ -41,11 +37,7 @@ async function loadModel() {
 
     setStatus("Loading tokenizer...");
     try {
-      const { env, AutoTokenizer } = transformers;
-      env.allowLocalModels = true;
-      // Absolute path — relative localModelPath is unreliable in some browsers.
-      env.localModelPath = new URL("./model/", window.location.href).href;
-      tokenizer = await AutoTokenizer.from_pretrained("ettin-68m");
+      tokenizer = await loadEttinTokenizer("./model/ettin-68m/tokenizer.json");
     } catch (err) {
       fail("tokenizer", err);
       return;
@@ -92,11 +84,7 @@ async function checkPost() {
   checkBtn.disabled = true;
   setStatus("Checking...");
   try {
-    const enc = await tokenizer(text, {
-      padding: true,
-      truncation: true,
-      max_length: 512,
-    });
+    const enc = tokenizer.encode(text);
     const ids = BigInt64Array.from(enc.input_ids.map(BigInt));
     const mask = BigInt64Array.from(enc.attention_mask.map(BigInt));
     const feeds = {
