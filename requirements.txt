@@ -1,0 +1,4 @@
+onnxruntime
+huggingface_hub
+tokenizers
+numpy
