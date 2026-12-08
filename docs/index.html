@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>X AI Detector — Is this post AI-written?</title>
-<meta name="description" content="Paste any X post and find out if it was written by AI, mixed, or human. Free, no sign-up, and the model runs entirely in your browser — nothing is uploaded.">
+<meta name="description" content="Paste any X post and find out if it was written by AI, mixed, or human. Or paste a profile's last 40 posts and get the AI / MIX / HUMAN split. Free, no sign-up, and the model runs entirely in your browser — nothing is uploaded.">
 <meta property="og:title" content="X AI Detector — Is this post AI-written?">
 <meta property="og:description" content="Paste an X post. Get an AI / MIX / HUMAN verdict in seconds. Free, private, runs 100% in your browser.">
 <meta property="og:type" content="website">
@@ -14,9 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
-<script src="tokenizer.js"></script>
+<script src="tokenizer.js?v=5"></script>
 </head>
 <body>
 <header class="topbar">
@@ -33,7 +33,13 @@
     Free, no sign-up — and the model runs entirely in your browser, so your text never leaves your device.</p>
   </section>
 
-  <section class="card checker">
+  <div class="tabs">
+    <button id="tabSingle" class="tab active" type="button">Single post</button>
+    <button id="tabBulk" class="tab" type="button">Profile &middot; 40 posts</button>
+  </div>
+  <p id="status" class="status">Loading model&hellip; (first time downloads ~74&nbsp;MB, then it runs on your device)</p>
+
+  <section class="card checker" id="panel-single">
     <div class="card-head">
       <label for="post">Paste an X post</label>
       <span id="charCount" class="count">0 characters</span>
@@ -43,7 +49,6 @@
       <button id="check" class="primary" disabled>Loading model&hellip;</button>
       <button id="pasteBtn" class="ghost" type="button">Paste</button>
     </div>
-    <p id="status" class="status">Loading model&hellip; (first time downloads ~74&nbsp;MB, then it runs on your device)</p>
     <div class="samples">
       <span>Try one:</span>
       <button id="sample-human" class="chip" type="button">Human-style post</button>
@@ -68,6 +73,30 @@
         <button id="copyBtn" class="ghost" type="button">Copy result</button>
         <button id="resetBtn" class="ghost" type="button">Check another</button>
       </div>
+    </section>
+  </section>
+
+  <section class="card checker" id="panel-bulk" hidden>
+    <div class="card-head">
+      <label for="bulkPosts">Paste up to 40 posts</label>
+      <span id="bulkCount" class="count">0 posts</span>
+    </div>
+    <p class="hint">One post per block — separate posts with a blank line. X does not let a website pull a profile’s posts directly, so copy the posts from the profile and paste them here.</p>
+    <textarea id="bulkPosts" rows="8" placeholder="Post 1...&#10;&#10;Post 2...&#10;&#10;Post 3..."></textarea>
+    <div class="row">
+      <button id="checkBulk" class="primary" disabled>Loading model&hellip;</button>
+      <button id="pasteBulkBtn" class="ghost" type="button">Paste</button>
+    </div>
+
+    <section id="bulkResult" class="result" hidden>
+      <p class="result-label">Profile split</p>
+      <div class="bulk-stats">
+        <div class="stat ai"><span id="bulkAi">—</span><small>AI</small></div>
+        <div class="stat mix"><span id="bulkMix">—</span><small>MIX</small></div>
+        <div class="stat human"><span id="bulkHuman">—</span><small>HUMAN</small></div>
+      </div>
+      <p id="bulkSummary" class="explain"></p>
+      <div id="bulkList" class="bulk-list"></div>
     </section>
   </section>
 
@@ -107,7 +136,7 @@
     </details>
     <details>
       <summary>Can I check a whole profile?</summary>
-      <p>The batch checker lives on GitHub — it scores a profile’s last 40 posts and reports AI / MIX / HUMAN percentages. See the code link below.</p>
+      <p>Yes — use the “Profile · 40 posts” tab and paste up to 40 posts separated by blank lines. You get the AI / MIX / HUMAN split for the whole profile plus a verdict per post. The site cannot fetch posts from X by itself, so they need to be pasted.</p>
     </details>
     <details>
       <summary>What model is this?</summary>
@@ -121,6 +150,6 @@
     A score is a probability, not proof — don’t use it as the only basis for a decision about a person.</p>
   </footer>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
