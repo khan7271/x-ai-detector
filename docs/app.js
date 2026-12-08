@@ -145,7 +145,7 @@ function updateCount() {
 }
 
 document.getElementById("sample-human").addEventListener("click", () => {
-  postEl.value = "gm everyone. btc holding 97k, alts still sleeping. not selling anything, just farming airdrops and waiting lol";
+  postEl.value = "binance agent id hackathon deadline dec 9, still building. no sleep till submission";
   updateCount();
 });
 document.getElementById("sample-ai").addEventListener("click", () => {
